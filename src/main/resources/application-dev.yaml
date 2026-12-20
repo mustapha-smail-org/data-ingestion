@@ -18,6 +18,7 @@ app:
 
     topic:
       events: ${KAFKA_EVENTS_TOPIC}
+      ingestion-runs: citypulse-hpr.ingestion-runs.v1
 
     schema-registry:
       url: ${SCHEMA_REGISTRY_URL}
