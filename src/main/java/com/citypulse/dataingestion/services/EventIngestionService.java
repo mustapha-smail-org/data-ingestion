@@ -4,6 +4,7 @@ import com.citypulse.dataingestion.domain.Event;
 import com.citypulse.dataingestion.dto.ParisApiResponse;
 import com.citypulse.dataingestion.dto.ParisEventDto;
 import com.citypulse.dataingestion.dto.ParisEventRequest;
+import com.citypulse.dataingestion.exception.EventMappingException;
 import com.citypulse.dataingestion.mapping.ParisEventMapper;
 import com.citypulse.dataingestion.messaging.EventProducer;
 import com.citypulse.dataingestion.validation.EventValidator;
@@ -71,7 +72,13 @@ public class EventIngestionService {
             return Optional.empty();
         }
 
-        Event event = mapper.map(dto);
+        Event event;
+        try {
+            event = mapper.map(dto);
+        } catch (EventMappingException e) {
+            log.warn("Skipping unmappable event {}: {}", dto.id(), e.getMessage());
+            return Optional.empty();
+        }
 
         log.debug("Event {} ready for publication", event.id());
 

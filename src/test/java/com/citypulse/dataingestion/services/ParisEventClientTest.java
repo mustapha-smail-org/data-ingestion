@@ -15,6 +15,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.springframework.http.HttpMethod.GET;
 import static org.springframework.test.web.client.ExpectedCount.once;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.method;
+import static org.springframework.test.web.client.match.MockRestRequestMatchers.queryParam;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withStatus;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
@@ -60,7 +61,7 @@ class ParisEventClientTest {
 
         server.expect(once(), requestTo(
                         "https://opendata.paris.fr/api/explore/v2.1/catalog/datasets/"
-                                + "que-faire-a-paris-/records?limit=100&offset=0&where=geometryClause"
+                                + "que-faire-a-paris-/records?limit=100&offset=0&where=geometryClause&order_by=id"
                 ))
                 .andExpect(method(GET))
                 .andRespond(withSuccess(responseBody, MediaType.APPLICATION_JSON));
@@ -81,10 +82,20 @@ class ParisEventClientTest {
     }
 
     @Test
+    void requestsAreOrderedById() {
+        server.expect(once(), queryParam("order_by", "id"))
+                .andRespond(withSuccess("{\"total_count\":0,\"results\":[]}", MediaType.APPLICATION_JSON));
+
+        client.fetchEvents(ParisEventRequest.firstPage(100));
+
+        server.verify();
+    }
+
+    @Test
     void shouldWrapHttpErrorsInParisApiException() {
         server.expect(requestTo(
                         "https://opendata.paris.fr/api/explore/v2.1/catalog/datasets/"
-                                + "que-faire-a-paris-/records?limit=100&offset=0&where=geometryClause"
+                                + "que-faire-a-paris-/records?limit=100&offset=0&where=geometryClause&order_by=id"
                 ))
                 .andExpect(method(GET))
                 .andRespond(withStatus(HttpStatus.INTERNAL_SERVER_ERROR));
@@ -102,7 +113,7 @@ class ParisEventClientTest {
     void shouldRejectEmptyResponse() {
         server.expect(requestTo(
                         "https://opendata.paris.fr/api/explore/v2.1/catalog/datasets/"
-                                + "que-faire-a-paris-/records?limit=100&offset=0&where=geometryClause"
+                                + "que-faire-a-paris-/records?limit=100&offset=0&where=geometryClause&order_by=id"
                 ))
                 .andRespond(withStatus(HttpStatus.NO_CONTENT));
 
