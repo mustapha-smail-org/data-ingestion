@@ -14,6 +14,7 @@ app:
 
     topic:
       events: KAFKA_EVENTS_TOPIC
+      ingestion-runs: KAFKA_INGESTION_RUNS_TOPIC
 
     schema-registry:
       url: SCHEMA_REGISTRY_URL

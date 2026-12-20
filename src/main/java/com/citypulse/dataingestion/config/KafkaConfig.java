@@ -1,6 +1,7 @@
 package com.citypulse.dataingestion.config;
 
 import com.citypulse.events.avro.EventAvro;
+import com.citypulse.events.avro.IngestionRunSummary;
 import io.confluent.kafka.serializers.KafkaAvroSerializer;
 import org.apache.kafka.clients.CommonClientConfigs;
 import org.apache.kafka.clients.producer.ProducerConfig;
@@ -65,6 +66,19 @@ public class KafkaConfig {
     @Bean
     public KafkaTemplate<String, EventAvro> eventKafkaTemplate(ProducerFactory<String, EventAvro> eventProducerFactory) {
         return new KafkaTemplate<>(eventProducerFactory);
+    }
+
+    @Bean
+    public ProducerFactory<String, IngestionRunSummary> runSummaryProducerFactory(ProducerFactory<String, EventAvro> eventProducerFactory) {
+        Map<String, Object> properties = new HashMap<>(eventProducerFactory.getConfigurationProperties());
+        // Sent in the run's finally: a missing topic or broker must not stall the exit for the default 60 s.
+        properties.put(ProducerConfig.MAX_BLOCK_MS_CONFIG, 8_000);
+        return new DefaultKafkaProducerFactory<>(properties);
+    }
+
+    @Bean
+    public KafkaTemplate<String, IngestionRunSummary> runSummaryKafkaTemplate(ProducerFactory<String, IngestionRunSummary> runSummaryProducerFactory) {
+        return new KafkaTemplate<>(runSummaryProducerFactory);
     }
 
     private void configureConnection(Map<String, Object> properties) throws IOException {
