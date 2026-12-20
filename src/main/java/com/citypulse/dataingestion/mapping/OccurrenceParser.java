@@ -33,10 +33,13 @@ public class OccurrenceParser {
         }
 
         try {
-            return new EventOccurrence(
-                    OffsetDateTime.parse(dates[0].trim()),
-                    OffsetDateTime.parse(dates[1].trim())
-            );
+            OffsetDateTime start = OffsetDateTime.parse(dates[0].trim());
+            OffsetDateTime end = OffsetDateTime.parse(dates[1].trim());
+            // Source dates the occurrence by its start day, so a late-night end falls before the start.
+            if (end.isBefore(start)) {
+                end = end.plusDays(1);
+            }
+            return new EventOccurrence(start, end);
         } catch (DateTimeParseException exception) {
             throw new EventMappingException(
                     "Invalid occurrence date: " + value,

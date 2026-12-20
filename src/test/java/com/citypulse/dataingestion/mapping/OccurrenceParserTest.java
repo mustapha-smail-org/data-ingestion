@@ -25,6 +25,22 @@ class OccurrenceParserTest {
     }
 
     @Test
+    void endBeforeStartRollsToNextDay() {
+        var occurrences = parser.parse("2024-07-09T21:00:00+02:00_2024-07-09T01:00:00+02:00");
+
+        assertThat(occurrences.getFirst().start().toString()).isEqualTo("2024-07-09T21:00+02:00");
+        assertThat(occurrences.getFirst().end().toString()).isEqualTo("2024-07-10T01:00+02:00");
+    }
+
+    @Test
+    void equalStartEndUnchanged() {
+        var occurrences = parser.parse("2024-07-09T21:00:00+02:00_2024-07-09T21:00:00+02:00");
+
+        assertThat(occurrences.getFirst().end()).isEqualTo(occurrences.getFirst().start());
+        assertThat(occurrences.getFirst().end().toString()).isEqualTo("2024-07-09T21:00+02:00");
+    }
+
+    @Test
     void shouldReturnEmptyListForBlankValue() {
         assertThat(parser.parse(null)).isEmpty();
         assertThat(parser.parse(" ")).isEmpty();
