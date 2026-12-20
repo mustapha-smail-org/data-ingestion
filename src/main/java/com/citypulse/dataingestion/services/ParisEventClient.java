@@ -35,7 +35,8 @@ public class ParisEventClient {
                                 .path("/api/explore/v2.1/catalog/datasets/{datasetId}/records")
                                 .queryParam("limit", request.limit())
                                 .queryParam("offset", request.offset())
-                                .queryParam("where", getWhereClause(request));
+                                .queryParam("where", getWhereClause(request))
+                                .queryParam("order_by", "id");
                         return uriBuilder.build(datasetId);
                     })
                     .retrieve()

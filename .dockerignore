@@ -6,3 +6,5 @@ target
 .DS_Store
 README.md
 HELP.md
+**/application-local.yaml
+.env*

@@ -4,6 +4,7 @@ import com.citypulse.dataingestion.domain.Event;
 import com.citypulse.dataingestion.dto.ParisApiResponse;
 import com.citypulse.dataingestion.dto.ParisEventDto;
 import com.citypulse.dataingestion.dto.ParisEventRequest;
+import com.citypulse.dataingestion.exception.EventMappingException;
 import com.citypulse.dataingestion.mapping.ParisEventMapper;
 import com.citypulse.dataingestion.messaging.EventProducer;
 import com.citypulse.dataingestion.validation.EventValidator;
@@ -89,6 +90,24 @@ class EventIngestionServiceTest {
 
         verify(validator).validate(dto);
         verifyNoInteractions(mapper);
+    }
+
+    @Test
+    void skipsEventWhenMappingFails() {
+        ParisEventDto first = mock(ParisEventDto.class);
+        ParisEventDto bad = mock(ParisEventDto.class);
+        ParisEventDto third = mock(ParisEventDto.class);
+        Event event = mock(Event.class);
+
+        when(client.fetchEvents(any())).thenReturn(new ParisApiResponse(3, List.of(first, bad, third)));
+        when(validator.validate(any())).thenReturn(ValidationResult.validResult());
+        when(mapper.map(bad)).thenThrow(new EventMappingException("bad dates"));
+        when(mapper.map(first)).thenReturn(event);
+        when(mapper.map(third)).thenReturn(event);
+
+        service.ingest();
+
+        verify(producer, times(2)).publish(event);
     }
 
     @Test
